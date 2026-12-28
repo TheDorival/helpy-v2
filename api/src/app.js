@@ -1,5 +1,5 @@
 import express from "express";
-import { totalMovimentado, totalPendente, saldoAtual, saldoLivre } from "./regras.js";
+import { totalMovimentado, totalPendente, saldoAtual, saldoLivre, periodoDoMes } from "./regras.js";
 
 export const app = express();
 
@@ -14,8 +14,6 @@ const lancamentos = [
     { descricao: 'Aluguel', tipo: 'saida', valor: 60000, data_vencimento: '2027-01-30', data_movimentacao: null },
 ];
 
-const inicio = '2026-12-01';
-const fim = '2027-01-01';
 const saldo_inicial = 50000;
 
 
@@ -24,6 +22,7 @@ app.get('/api/lancamentos', (req, res) => {
 });
 
 app.get('/api/resumo', (req, res) => {
+    const { inicio, fim } = periodoDoMes(req.query.mes);
     const resumo = {
         gasto: totalMovimentado(lancamentos, 'saida', inicio, fim),
         a_receber: totalPendente(lancamentos, 'entrada', fim),
