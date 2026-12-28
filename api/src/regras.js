@@ -20,3 +20,8 @@ export function saldoAtual(lancamentos, saldo_inicial) {
     const saldo = saldo_inicial + totalMovimentado(lancamentos, 'entrada') - totalMovimentado(lancamentos, 'saida');
     return saldo;
 };
+
+export function saldoLivre(lancamentos, saldo_inicial, fim) {
+    const saldo = saldoAtual(lancamentos, saldo_inicial) + totalPendente(lancamentos, 'entrada', fim) - totalPendente(lancamentos, 'saida', fim);
+    return saldo;
+};

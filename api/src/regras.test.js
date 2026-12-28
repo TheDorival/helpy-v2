@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { estaAtrasado, saldoAtual, totalMovimentado, totalPendente } from './regras.js';
+import { estaAtrasado, saldoAtual, saldoLivre, totalMovimentado, totalPendente } from './regras.js';
 
 
 // tests - estaAtrasado
@@ -133,5 +133,22 @@ test('Saldo atual', () => {
 
 test('Saldo atual com lista vazia', () => {
     const resultado = saldoAtual([], 50000);
+    assert.equal(resultado, 50000);
+});
+
+// tests - saldoLivre
+
+test('Saldo livre de dezembro', () => {
+    const resultado = saldoLivre(lancamentos, 50000, '2027-01-01');
+    assert.equal(resultado, 67000);
+});
+
+test('Saldo livre de janeiro', () => {
+    const resultado = saldoLivre(lancamentos, 50000, '2027-02-01');
+    assert.equal(resultado, 7000);
+});
+
+test('Saldo livre com lista vazia', () => {
+    const resultado = saldoLivre([], 50000, '2027-01-01');
     assert.equal(resultado, 50000);
 });
