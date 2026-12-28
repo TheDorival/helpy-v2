@@ -8,3 +8,10 @@ export function totalMovimentado(lancamentos, tipo, inicio, fim) {
         .reduce((soma, lancamento) => soma + lancamento.valor, 0);
     return total;
 };
+
+export function totalPendente(lancamentos, tipo, fim) {
+    const total = lancamentos
+        .filter((lancamento) => lancamento.tipo === tipo && lancamento.data_movimentacao === null && lancamento.data_vencimento < fim)
+        .reduce((soma, lancamento) => soma + lancamento.valor, 0);
+    return total;
+};
