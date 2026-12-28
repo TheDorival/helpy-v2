@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { estaAtrasado, saldoAtual, saldoLivre, totalMovimentado, totalPendente } from './regras.js';
+import { estaAtrasado, periodoDoMes, saldoAtual, saldoLivre, totalMovimentado, totalPendente } from './regras.js';
 
 
 // tests - estaAtrasado
@@ -136,6 +136,7 @@ test('Saldo atual com lista vazia', () => {
     assert.equal(resultado, 50000);
 });
 
+
 // tests - saldoLivre
 
 test('Saldo livre de dezembro', () => {
@@ -151,4 +152,27 @@ test('Saldo livre de janeiro', () => {
 test('Saldo livre com lista vazia', () => {
     const resultado = saldoLivre([], 50000, '2027-01-01');
     assert.equal(resultado, 50000);
+});
+
+
+// tests - periodoDoMes
+
+test('Caso comum no periodo do mês', () => {
+    const resultado = periodoDoMes('2026-11');
+    assert.deepEqual(resultado, { inicio: '2026-11-01', fim: '2026-12-01' });
+});
+
+test('Virada de ano no periodo do mês', () => {
+    const resultado = periodoDoMes('2026-12');
+    assert.deepEqual(resultado, { inicio: '2026-12-01', fim: '2027-01-01' });
+});
+
+test('Zero à esquerda no periodo do mês', () => {
+    const resultado = periodoDoMes('2026-08');
+    assert.deepEqual(resultado, { inicio: '2026-08-01', fim: '2026-09-01' });
+});
+
+test('De um para dois digitos no periodo do mês', () => {
+    const resultado = periodoDoMes('2026-09');
+    assert.deepEqual(resultado, { inicio: '2026-09-01', fim: '2026-10-02' });
 });

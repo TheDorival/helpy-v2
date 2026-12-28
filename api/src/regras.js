@@ -25,3 +25,20 @@ export function saldoLivre(lancamentos, saldo_inicial, fim) {
     const saldo = saldoAtual(lancamentos, saldo_inicial) + totalPendente(lancamentos, 'entrada', fim) - totalPendente(lancamentos, 'saida', fim);
     return saldo;
 };
+
+export function periodoDoMes(periodo) {
+    const periodos = periodo.split("-");
+    let ano = periodos[0];
+    let mes = periodos[1];
+
+    const inicio = periodo + '-01';
+
+    if (mes === '12') {
+        ano = String(Number(ano) + 1);
+        mes = '01';
+    } else {
+        mes = String(Number(mes) + 1).padStart(2, '0');
+    }
+    const fim = ano + '-' + mes + '-01';
+    return { inicio, fim };
+}
