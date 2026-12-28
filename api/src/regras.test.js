@@ -174,5 +174,5 @@ test('Zero à esquerda no periodo do mês', () => {
 
 test('De um para dois digitos no periodo do mês', () => {
     const resultado = periodoDoMes('2026-09');
-    assert.deepEqual(resultado, { inicio: '2026-09-01', fim: '2026-10-02' });
+    assert.deepEqual(resultado, { inicio: '2026-09-01', fim: '2026-10-01' });
 });
