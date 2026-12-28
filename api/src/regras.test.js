@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { estaAtrasado } from './regras.js';
+import { estaAtrasado, totalMovimentado } from './regras.js';
 
 
 // tests - estaAtrasado
@@ -26,3 +26,49 @@ test('Conta vence hoje, sem pagamento', () => {
     assert.equal(resultado, false);
 });
 
+// tests - totalMovimentado
+
+const lancamentos = [
+    { descricao: 'Luz', tipo: 'saida', valor: 15000, data_vencimento: '2026-11-15', data_movimentacao: '2026-11-18' },
+    { descricao: 'Internet', tipo: 'saida', valor: 10000, data_vencimento: '2026-11-20', data_movimentacao: null },
+    { descricao: 'Salário', tipo: 'entrada', valor: 100000, data_vencimento: '2026-12-05', data_movimentacao: '2026-12-05' },
+    { descricao: 'Mercado', tipo: 'saida', valor: 20000, data_vencimento: '2026-12-10', data_movimentacao: '2026-12-10' },
+    { descricao: 'Academia', tipo: 'saida', valor: 8000, data_vencimento: '2026-12-30', data_movimentacao: '2026-12-22' },
+    { descricao: 'Freela', tipo: 'entrada', valor: 30000, data_vencimento: '2026-12-28', data_movimentacao: null },
+    { descricao: 'Aluguel', tipo: 'saida', valor: 60000, data_vencimento: '2026-12-30', data_movimentacao: null },
+    { descricao: 'Aluguel', tipo: 'saida', valor: 60000, data_vencimento: '2027-01-30', data_movimentacao: null },
+];
+
+test('Saidas de dezembro - Mock', () => {
+    const resultado = totalMovimentado(lancamentos, 'saida', '2026-12-01', '2027-01-01');
+    assert.equal(resultado, 28000);
+});
+
+test('Saidas de novembro - Mock', () => {
+    const resultado = totalMovimentado(lancamentos, 'saida', '2026-11-01', '2026-12-01');
+    assert.equal(resultado, 15000);
+});
+
+test('Entradas de dezembro - Mock', () => {
+    const resultado = totalMovimentado(lancamentos, 'entrada', '2026-12-01', '2027-01-01');
+    assert.equal(resultado, 100000);
+});
+
+test('Lista vazia', () => {
+    const resultado = totalMovimentado([], 'saida', '2026-12-01', '2027-01-01');
+    assert.equal(resultado, 0);
+});
+
+const lancamentosDoDia1 = [
+    { descricao: 'Aluguel', tipo: 'saida', valor: 60000, data_vencimento: '2026-12-01', data_movimentacao: '2026-12-01' }
+];
+
+test('Movimentado dia 1 conta no próprio mês', () => {
+    const resultado = totalMovimentado(lancamentosDoDia1, 'saida', '2026-12-01', '2027-01-01');
+    assert.equal(resultado, 60000);
+});
+
+test('Movimentado dia 1 não conta no mês passado', () => {
+    const resultado = totalMovimentado(lancamentosDoDia1, 'saida', '2026-11-01', '2026-12-01');
+    assert.equal(resultado, 0);
+});
