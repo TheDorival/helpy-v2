@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { estaAtrasado, totalMovimentado, totalPendente } from './regras.js';
+import { estaAtrasado, saldoAtual, totalMovimentado, totalPendente } from './regras.js';
 
 
 // tests - estaAtrasado
@@ -75,6 +75,16 @@ test('Movimentado dia 1 não conta no mês passado', () => {
     assert.equal(resultado, 0);
 });
 
+test('Saidas movimentadas sem data', () => {
+    const resultado = totalMovimentado(lancamentos, 'saida');
+    assert.equal(resultado, 43000);
+});
+
+test('Entradas movimentadas sem data', () => {
+    const resultado = totalMovimentado(lancamentos, 'entrada');
+    assert.equal(resultado, 100000);
+});
+
 
 // tests - totalPendente
 
@@ -113,3 +123,15 @@ test('Pendente dia 1 não conta no mês passado', () => {
     assert.equal(resultado, 0);
 });
 
+
+// tests - saldoAtual
+
+test('Saldo atual', () => {
+    const resultado = saldoAtual(lancamentos, 50000);
+    assert.equal(resultado, 107000);
+});
+
+test('Saldo atual com lista vazia', () => {
+    const resultado = saldoAtual([], 50000);
+    assert.equal(resultado, 50000);
+});
