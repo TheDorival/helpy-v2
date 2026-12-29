@@ -1,4 +1,4 @@
-import { describe, test } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { dataValida, errosDoLancamento, mesValido } from './validacoes.js';
@@ -54,55 +54,92 @@ test('Mês undefined', () => {
 // tests - errosDoLancamento
 
 const lancamentoCerto = { descricao: 'Luz', tipo: 'saida', valor: 15000, data_vencimento: '2026-11-15', data_movimentacao: '2026-11-18' };
+const dataHoje = '2026-12-24';
+
 
 test('Lançamento sem erros', () => {
-    const resultado = errosDoLancamento(lancamentoCerto);
+    const resultado = errosDoLancamento(lancamentoCerto, dataHoje);
     assert.deepEqual(resultado, []);
 });
 
 test('Lançamento com valor zero', () => {
-    const resultado = errosDoLancamento({ ...lancamentoCerto, valor: 0 });
+    const resultado = errosDoLancamento({ ...lancamentoCerto, valor: 0 }, dataHoje);
     assert.deepEqual(resultado, ['valor deve ser um inteiro maior que zero']);
 });
 
 test('Lançamento com valor float', () => {
-    const resultado = errosDoLancamento({ ...lancamentoCerto, valor: 19.9 });
+    const resultado = errosDoLancamento({ ...lancamentoCerto, valor: 19.9 }, dataHoje);
     assert.deepEqual(resultado, ['valor deve ser um inteiro maior que zero']);
 });
 
 test('Lançamento com valor em texto', () => {
-    const resultado = errosDoLancamento({ ...lancamentoCerto, valor: '100' });
+    const resultado = errosDoLancamento({ ...lancamentoCerto, valor: '100' }, dataHoje);
     assert.deepEqual(resultado, ['valor deve ser um inteiro maior que zero']);
 });
 
 test('Lançamento com descrição vazia', () => {
-    const resultado = errosDoLancamento({ ...lancamentoCerto, descricao: '  ' });
+    const resultado = errosDoLancamento({ ...lancamentoCerto, descricao: '  ' }, dataHoje);
     assert.deepEqual(resultado, ['descricao não pode ser vazio ou maior que 50 caracteres']);
 });
 
 test('Lançamento com descrição de 50 char', () => {
-    const resultado = errosDoLancamento({ ...lancamentoCerto, descricao: 'a'.repeat(50) });
+    const resultado = errosDoLancamento({ ...lancamentoCerto, descricao: 'a'.repeat(50) }, dataHoje);
     assert.deepEqual(resultado, []);
 });
 
 test('Lançamento com descrição de 51 char', () => {
-    const resultado = errosDoLancamento({ ...lancamentoCerto, descricao: 'a'.repeat(51) });
+    const resultado = errosDoLancamento({ ...lancamentoCerto, descricao: 'a'.repeat(51) }, dataHoje);
     assert.deepEqual(resultado, ['descricao não pode ser vazio ou maior que 50 caracteres']);
 });
 
 test('Lançamento com tipo entrada', () => {
-    const resultado = errosDoLancamento({ ...lancamentoCerto, tipo: 'entrada' });
+    const resultado = errosDoLancamento({ ...lancamentoCerto, tipo: 'entrada' }, dataHoje);
     assert.deepEqual(resultado, []);
 });
 
 test('Lançamento com tipo desconhecido', () => {
-    const resultado = errosDoLancamento({ ...lancamentoCerto, tipo: 'banana' });
+    const resultado = errosDoLancamento({ ...lancamentoCerto, tipo: 'banana' }, dataHoje);
     assert.deepEqual(resultado, ['tipo deve ser entrada ou saida obrigatoriamente']);
 });
 
 test('Lançamento sem nada preenchido', () => {
-    const resultado = errosDoLancamento({});
-    assert.deepEqual(resultado, ['valor deve ser um inteiro maior que zero', 'descricao não pode ser vazio ou maior que 50 caracteres', 'tipo deve ser entrada ou saida obrigatoriamente']);
+    const resultado = errosDoLancamento({}, dataHoje);
+    assert.deepEqual(resultado, ['valor deve ser um inteiro maior que zero', 'descricao não pode ser vazio ou maior que 50 caracteres', 'tipo deve ser entrada ou saida obrigatoriamente', 'data de vencimento inválida']);
+});
+
+test('Lançamento com data_vencimento undefined', () => {
+    const resultado = errosDoLancamento({ ...lancamentoCerto, data_vencimento: undefined }, dataHoje);
+    assert.deepEqual(resultado, ['data de vencimento inválida']);
+});
+
+test('Lançamento com data_vencimento inexistente', () => {
+    const resultado = errosDoLancamento({ ...lancamentoCerto, data_vencimento: '2026-02-31' }, dataHoje);
+    assert.deepEqual(resultado, ['data de vencimento inválida']);
+});
+
+test('Lançamento com data_movimentação null', () => {
+    const resultado = errosDoLancamento({ ...lancamentoCerto, data_movimentacao: null }, dataHoje);
+    assert.deepEqual(resultado, []);
+});
+
+test('Lançamento com data_movimentação undefined', () => {
+    const resultado = errosDoLancamento({ ...lancamentoCerto, data_movimentacao: undefined }, dataHoje);
+    assert.deepEqual(resultado, []);
+});
+
+test('Lançamento com data_movimentação hoje', () => {
+    const resultado = errosDoLancamento({ ...lancamentoCerto, data_movimentacao: '2026-12-24' }, dataHoje);
+    assert.deepEqual(resultado, []);
+});
+
+test('Lançamento com data_movimentação no futuro', () => {
+    const resultado = errosDoLancamento({ ...lancamentoCerto, data_movimentacao: '2026-12-25' }, dataHoje);
+    assert.deepEqual(resultado, ['data de movimentação não pode ser depois de hoje']);
+});
+
+test('Lançamento com data_movimentação inexistente', () => {
+    const resultado = errosDoLancamento({ ...lancamentoCerto, data_movimentacao: '2099-99-99' }, dataHoje);
+    assert.deepEqual(resultado, ['data de movimentação inválida']);
 });
 
 
