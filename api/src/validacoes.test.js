@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { mesValido } from './validacoes.js';
 
-// tests - estaAtrasado
+// tests - mesValido
 
 test('Mês válido', () => {
     const resultado = mesValido('2026-12');
@@ -15,7 +15,7 @@ test('Sem mês', () => {
     assert.equal(resultado, false);
 });
 
-test('Mẽs acima de 12', () => {
+test('Mês acima de 12', () => {
     const resultado = mesValido('2026-13');
     assert.equal(resultado, false);
 });
@@ -32,6 +32,11 @@ test('Mês sem zero à esquerda', () => {
 
 test('Mês maior que dois digitos', () => {
     const resultado = mesValido('2026-123');
+    assert.equal(resultado, false);
+});
+
+test('Ano maior que quatro digitos', () => {
+    const resultado = mesValido('12026-12');
     assert.equal(resultado, false);
 });
 
