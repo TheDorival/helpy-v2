@@ -1,0 +1,3 @@
+export function mesValido(mes) {
+    return /^\d{4}-(0[1-9]|1[0-2])$/.test(mes);
+}

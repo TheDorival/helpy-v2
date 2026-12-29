@@ -1,5 +1,6 @@
 import express from "express";
 import { totalMovimentado, totalPendente, saldoAtual, saldoLivre, periodoDoMes } from "./regras.js";
+import { mesValido } from "./validacoes.js";
 
 export const app = express();
 
@@ -18,10 +19,16 @@ const saldo_inicial = 50000;
 
 
 app.get('/api/lancamentos', (req, res) => {
+
     res.json(lancamentos)
 });
 
 app.get('/api/resumo', (req, res) => {
+
+    if (!mesValido(req.query.mes)) {
+        return res.status(400).json({ erro: "informe o mês no formato AAAA-MM, por exemplo 2026-12" });
+    }
+
     const { inicio, fim } = periodoDoMes(req.query.mes);
     const resumo = {
         gasto: totalMovimentado(lancamentos, 'saida', inicio, fim),
@@ -29,6 +36,7 @@ app.get('/api/resumo', (req, res) => {
         a_pagar: totalPendente(lancamentos, 'saida', fim),
         saldo: saldoAtual(lancamentos, saldo_inicial),
         livre: saldoLivre(lancamentos, saldo_inicial, fim)
-    }
-    res.json(resumo)
+    };
+    res.json(resumo);
+
 });
