@@ -1,7 +1,7 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { errosDoLancamento, mesValido } from './validacoes.js';
+import { dataValida, errosDoLancamento, mesValido } from './validacoes.js';
 
 // tests - mesValido
 
@@ -104,3 +104,49 @@ test('Lançamento sem nada preenchido', () => {
     const resultado = errosDoLancamento({});
     assert.deepEqual(resultado, ['valor deve ser um inteiro maior que zero', 'descricao não pode ser vazio ou maior que 50 caracteres', 'tipo deve ser entrada ou saida obrigatoriamente']);
 });
+
+
+// tests - dataValida
+
+test('Data válida', () => {
+    const resultado = dataValida('2026-12-15');
+    assert.equal(resultado, true);
+});
+
+test('Data é ano bissexto', () => {
+    const resultado = dataValida('2028-02-29');
+    assert.equal(resultado, true);
+});
+
+test('Data não bissexto', () => {
+    const resultado = dataValida('2026-02-29');
+    assert.equal(resultado, false);
+});
+
+test('Data que não existe', () => {
+    const resultado = dataValida('2026-02-31');
+    assert.equal(resultado, false);
+});
+
+test('Data com mês que não existe', () => {
+    const resultado = dataValida('2026-13-01');
+    assert.equal(resultado, false);
+});
+
+test('Data com formato padrão brasileiro', () => {
+    const resultado = dataValida('15/12/2026');
+    assert.equal(resultado, false);
+});
+
+test('Data sem zeros', () => {
+    const resultado = dataValida('2026-1-5');
+    assert.equal(resultado, false);
+});
+
+test('Data undefined', () => {
+    const resultado = dataValida(undefined);
+    assert.equal(resultado, false);
+});
+
+
+

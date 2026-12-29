@@ -16,3 +16,13 @@ export function errosDoLancamento(dados) {
     }
     return erros;
 }
+
+export function dataValida(data) {
+    const dataReal = new Date(data);
+
+    if (Number.isNaN(dataReal.getTime())) {
+        return false;
+    }
+    return data === dataReal.toISOString().slice(0, 10);
+
+}
