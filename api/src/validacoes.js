@@ -1,3 +1,18 @@
 export function mesValido(mes) {
     return /^\d{4}-(0[1-9]|1[0-2])$/.test(mes);
 }
+
+export function errosDoLancamento(dados) {
+    const erros = [];
+
+    if (!Number.isInteger(dados.valor) || dados.valor <= 0) {
+        erros.push('valor deve ser um inteiro maior que zero');
+    }
+    if (!(typeof dados.descricao === 'string' && dados.descricao.trim().length > 0 && dados.descricao.length <= 50)) {
+        erros.push('descricao não pode ser vazio ou maior que 50 caracteres');
+    }
+    if (dados.tipo !== 'entrada' && dados.tipo !== 'saida') {
+        erros.push('tipo deve ser entrada ou saida obrigatoriamente');
+    }
+    return erros;
+}
