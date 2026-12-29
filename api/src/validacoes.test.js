@@ -1,7 +1,7 @@
-import { test } from 'node:test';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { mesValido } from './validacoes.js';
+import { errosDoLancamento, mesValido } from './validacoes.js';
 
 // tests - mesValido
 
@@ -48,4 +48,59 @@ test('Mês string aleatória', () => {
 test('Mês undefined', () => {
     const resultado = mesValido(undefined);
     assert.equal(resultado, false);
+});
+
+
+// tests - errosDoLancamento
+
+const lancamentoCerto = { descricao: 'Luz', tipo: 'saida', valor: 15000, data_vencimento: '2026-11-15', data_movimentacao: '2026-11-18' };
+
+test('Lançamento sem erros', () => {
+    const resultado = errosDoLancamento(lancamentoCerto);
+    assert.deepEqual(resultado, []);
+});
+
+test('Lançamento com valor zero', () => {
+    const resultado = errosDoLancamento({ ...lancamentoCerto, valor: 0 });
+    assert.deepEqual(resultado, ['valor deve ser um inteiro maior que zero']);
+});
+
+test('Lançamento com valor float', () => {
+    const resultado = errosDoLancamento({ ...lancamentoCerto, valor: 19.9 });
+    assert.deepEqual(resultado, ['valor deve ser um inteiro maior que zero']);
+});
+
+test('Lançamento com valor em texto', () => {
+    const resultado = errosDoLancamento({ ...lancamentoCerto, valor: '100' });
+    assert.deepEqual(resultado, ['valor deve ser um inteiro maior que zero']);
+});
+
+test('Lançamento com descrição vazia', () => {
+    const resultado = errosDoLancamento({ ...lancamentoCerto, descricao: '  ' });
+    assert.deepEqual(resultado, ['descricao não pode ser vazio ou maior que 50 caracteres']);
+});
+
+test('Lançamento com descrição de 50 char', () => {
+    const resultado = errosDoLancamento({ ...lancamentoCerto, descricao: 'a'.repeat(50) });
+    assert.deepEqual(resultado, []);
+});
+
+test('Lançamento com descrição de 51 char', () => {
+    const resultado = errosDoLancamento({ ...lancamentoCerto, descricao: 'a'.repeat(51) });
+    assert.deepEqual(resultado, ['descricao não pode ser vazio ou maior que 50 caracteres']);
+});
+
+test('Lançamento com tipo entrada', () => {
+    const resultado = errosDoLancamento({ ...lancamentoCerto, tipo: 'entrada' });
+    assert.deepEqual(resultado, []);
+});
+
+test('Lançamento com tipo desconhecido', () => {
+    const resultado = errosDoLancamento({ ...lancamentoCerto, tipo: 'banana' });
+    assert.deepEqual(resultado, ['tipo deve ser entrada ou saida obrigatoriamente']);
+});
+
+test('Lançamento sem nada preenchido', () => {
+    const resultado = errosDoLancamento({});
+    assert.deepEqual(resultado, ['valor deve ser um inteiro maior que zero', 'descricao não pode ser vazio ou maior que 50 caracteres', 'tipo deve ser entrada ou saida obrigatoriamente']);
 });
